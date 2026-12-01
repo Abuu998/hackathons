@@ -1,9 +1,7 @@
-import {
-	createRootRouteWithContext,
-	Link,
-	Outlet,
-} from "@tanstack/react-router";
+import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ThemeProvider } from "@/components/theme-provider";
+import { Header } from "@/components/header";
 
 interface MyRouterContext {
 	queryClient: QueryClient;
@@ -13,18 +11,14 @@ function RootLayout() {
 	const { queryClient } = Route.useRouteContext();
 
 	return (
-		<QueryClientProvider client={queryClient}>
-			<div className="p-2 flex gap-2">
-				<Link to="/" className="[&.active]:font-bold">
-					Home
-				</Link>{" "}
-				<Link to="/hackathons" className="[&.active]:font-bold">
-					Hackathons
-				</Link>
-			</div>
-			<hr />
-			<Outlet />
-		</QueryClientProvider>
+		<ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
+			<QueryClientProvider client={queryClient}>
+				<Header />
+				<div className="h-full">
+					<Outlet />
+				</div>
+			</QueryClientProvider>
+		</ThemeProvider>
 	);
 }
 

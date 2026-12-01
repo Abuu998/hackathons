@@ -10,43 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as HackathonsRouteImport } from './routes/hackathons'
+import { Route as HackathonsIndexRouteImport } from './routes/hackathons/index'
+import { Route as HackathonsHackathonIdRouteImport } from './routes/hackathons/$hackathonId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HackathonsRoute = HackathonsRouteImport.update({
-  id: '/hackathons',
-  path: '/hackathons',
+const HackathonsIndexRoute = HackathonsIndexRouteImport.update({
+  id: '/hackathons/',
+  path: '/hackathons/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HackathonsHackathonIdRoute = HackathonsHackathonIdRouteImport.update({
+  id: '/hackathons/$hackathonId',
+  path: '/hackathons/$hackathonId',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/hackathons': typeof HackathonsRoute
+  '/hackathons/$hackathonId': typeof HackathonsHackathonIdRoute
+  '/hackathons/': typeof HackathonsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/hackathons': typeof HackathonsRoute
+  '/hackathons/$hackathonId': typeof HackathonsHackathonIdRoute
+  '/hackathons': typeof HackathonsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/hackathons': typeof HackathonsRoute
+  '/hackathons/$hackathonId': typeof HackathonsHackathonIdRoute
+  '/hackathons/': typeof HackathonsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/hackathons'
+  fullPaths: '/' | '/hackathons/$hackathonId' | '/hackathons/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/hackathons'
-  id: '__root__' | '/' | '/hackathons'
+  to: '/' | '/hackathons/$hackathonId' | '/hackathons'
+  id: '__root__' | '/' | '/hackathons/$hackathonId' | '/hackathons/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  HackathonsRoute: typeof HackathonsRoute
+  HackathonsHackathonIdRoute: typeof HackathonsHackathonIdRoute
+  HackathonsIndexRoute: typeof HackathonsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,11 +68,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/hackathons': {
-      id: '/hackathons'
+    '/hackathons/': {
+      id: '/hackathons/'
       path: '/hackathons'
-      fullPath: '/hackathons'
-      preLoaderRoute: typeof HackathonsRouteImport
+      fullPath: '/hackathons/'
+      preLoaderRoute: typeof HackathonsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hackathons/$hackathonId': {
+      id: '/hackathons/$hackathonId'
+      path: '/hackathons/$hackathonId'
+      fullPath: '/hackathons/$hackathonId'
+      preLoaderRoute: typeof HackathonsHackathonIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -70,7 +87,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  HackathonsRoute: HackathonsRoute,
+  HackathonsHackathonIdRoute: HackathonsHackathonIdRoute,
+  HackathonsIndexRoute: HackathonsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
