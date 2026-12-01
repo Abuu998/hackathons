@@ -1,0 +1,31 @@
+{
+	"name": "hackathons",
+	"main": "server/index.ts",
+	"scripts": {
+		"run:frontend": "cd frontend && vpr dev",
+		"run:server": "bun run --hot server/index.ts",
+		"dev": "bun run --parallel run:server run:frontend",
+		"build": "bun build server/index.ts --outdir=dist --target=bun && cd frontend && bun run build",
+		"start": "bun run dist/index.js",
+		"db:generate": "drizzle-kit generate",
+		"db:migrate": "drizzle-kit migrate",
+		"db:studio": "drizzle-kit studio",
+		"open:auth:docs": "open-cli http://localhost:3000/api/auth/reference"
+	},
+	"dependencies": {
+		"@better-auth/drizzle-adapter": "^1.7.29",
+		"@hono/bun": "^1.0.1",
+		"better-auth": "^1.7.29",
+		"date-fns": "^4.4.0",
+		"drizzle-orm": "^1.0.0-rc.6",
+		"hono": "^4.13.16",
+		"pg": "^8.23.1",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@types/bun": "latest",
+		"@types/pg": "^8.23.1",
+		"drizzle-kit": "^1.0.0-rc.6",
+		"open-cli": "^9.0.0"
+	}
+}

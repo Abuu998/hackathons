@@ -1,0 +1,14 @@
+services:
+    db:
+        image: postgres:17-alpine
+        restart: always
+        ports:
+            - "5432:${DATABASE_PORT}"
+        volumes:
+            - db-data:/var/lib/postgresql/data
+        environment:
+            POSTGRES_PASSWORD: password
+            DATABASE_PORT: 5432
+            POSTGRES_DB: hackathons
+volumes:
+    db-data:
