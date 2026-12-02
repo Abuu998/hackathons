@@ -56,7 +56,7 @@ async function update(
 	return hackathon;
 }
 
-async function delete(hackathonId: string) {
+async function deleteHackathon(hackathonId: string) {
 	await db.delete(hackathons).where(eq(hackathons.id, hackathonId));
 }
 
@@ -65,5 +65,5 @@ export const hackathonService = {
 	findById,
 	create,
 	update,
-	delete,
+	delete: deleteHackathon,
 };
