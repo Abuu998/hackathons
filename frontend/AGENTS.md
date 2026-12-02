@@ -1,31 +1,87 @@
-<!--VITE PLUS START-->
+# Frontend Contributor Guide
 
-# Using Vite+, the Unified Toolchain for the Web
+## Stack
 
-This project is using Vite+, a unified toolchain built on top of Vite, Rolldown, Vitest, tsdown, Oxlint, Oxfmt, and Vite Task. Vite+ wraps runtime management, package management, and frontend tooling in a single global CLI called `vp`. Vite+ is distinct from Vite, and it invokes Vite through `vp dev` and `vp build`. Run `vp help` to print a list of commands and `vp <command> --help` for information about a specific command.
+- React 19 and TypeScript, built with Vite+ (`vp`) and the React Compiler.
+- TanStack Router for file-based routes, TanStack Query for server state, and
+  TanStack React Form for forms.
+- Tailwind CSS v4 with shadcn-style components built on Base UI.
+- Zod for input validation and Better Auth for email/password authentication.
+- Bun 1.4.5 is the configured package manager for this package.
 
-Docs are local at `node_modules/vite-plus/docs` or online at https://viteplus.dev/guide/.
+## Project structure
 
-## Built-in Commands vs Scripts
+- `src/routes/` contains file-based routes. The generated `src/routeTree.gen.ts`
+  is maintained by the TanStack Router plugin; do not edit it manually.
+- `src/routes/_auth/` contains pathless auth routes. For example,
+  `_auth/signin.tsx` maps to `/signin`, not `/_auth/signin`.
+- `src/components/` contains app components; `src/components/ui/` contains
+  shared shadcn/Base UI primitives. Reuse these before adding new UI.
+- `src/queries/` contains shared TanStack Query options.
+- `src/schemas/` contains Zod schemas used to validate form inputs.
+- `src/lib/rpc.ts` defines the typed Hono client and the frontend `Hackathon`
+  type. Prefer this type over duplicating API response shapes.
+- `src/index.css` defines the Tailwind theme tokens, fonts, and `.wrapper`
+  utility. Use theme classes such as `bg-background`, `text-muted-foreground`,
+  and `border-border` rather than hard-coded colors.
 
-`vp <name>` runs a built-in command. `vp run <name>` runs a `package.json` script or a `vite.config.ts` task. Scripts cannot overwrite built-ins, so `vp dev` and `vp run dev` may do different things. Check `package.json` and `vite.config.ts` first, and run `vp run <name>` when the project defines a script or task with that name.
+The `@/` alias points to `src/`; `@server/` points to the sibling `server/`
+package. Vite proxies `/api` requests to `http://localhost:3000`.
 
-## Running Scripts
+## Routing and data
 
-Run TypeScript and JavaScript files with `vpx <file>`, for example `vpx ./scripts/seed.ts --dry-run`. It handles enums, decorators, JSX, and tsconfig `paths`, so do not add `tsx` or `ts-node` to run scripts. `vpx --watch <file>` reruns the file when a file it uses changes, in place of `tsx watch`. `vp node <file>` runs plain Node.js.
+- Define pages with `createFileRoute` in the matching file under `src/routes/`.
+- Router context provides a `QueryClient`. Use shared query options from
+  `src/queries/` in loaders and components instead of duplicating fetch logic.
+- Use TanStack `Link` for internal navigation.
+- Check the server route before assuming an API endpoint exists. The typed Hono
+  client in `src/lib/rpc.ts` should remain aligned with the server API.
+- Let the Router plugin update `routeTree.gen.ts`; do not hand-edit generated
+  route registrations.
 
-## Tool Versions
+## Forms and authentication
 
-Run `vp toolchain` to show versions and relationships in the active Vite+
-release. Add a tool name to select part of the graph. For example, run
-`vp toolchain vite`. Use `--global` to ignore the local `vite-plus` package. Use
-`vp why <package>` to show the package-manager dependency graph.
+- Build forms with `useForm` from `@tanstack/react-form` and validate with the
+  corresponding Zod schema in `src/schemas/`.
+- Follow the existing forms in `src/components/auth/`: use the shared field
+  primitives from `src/components/ui/field.tsx` and `Input`, show schema issues
+  with `FieldError`, and surface authentication failures in the form.
+- Use the shared Better Auth client from `src/lib/auth-client.ts`. The server
+  mounts Better Auth under `/api/auth`; do not create a second auth client or
+  call its endpoints with ad hoc `fetch` requests.
+- Auth routes are `/signin` and `/signup`; keep their page composition in the
+  route files and form behavior in reusable components.
 
-## Review Checklist
+## UI conventions
 
-- [ ] Run `vp install` after pulling remote changes and before getting started.
-- [ ] Run `vp check` and `vp test` to format, lint, type check and test changes.
-- [ ] Check if there are `vite.config.ts` tasks or `package.json` scripts necessary for validation, run via `vp run <script>`.
-- [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
+- Prefer existing components and patterns over new abstractions. Keep changes
+  focused and preserve existing behavior unless the task calls for a UX change.
+- Use Tailwind utilities and the CSS theme in `src/index.css`; do not add a
+  separate styling system for one component.
+- Use Lucide icons, already used across the frontend, where an icon improves
+  clarity.
+- Match the surrounding file’s style. Hand-written app TS/TSX generally uses
+  tabs and double-quoted strings; generated and shadcn files may differ.
 
-<!--VITE PLUS END-->
+## Development and validation
+
+From the repository root:
+
+- `bun run dev` starts the Hono server and frontend together.
+- `bun run build` builds the server and then the frontend.
+
+From `frontend/`, use the package scripts through Vite+:
+
+- `vp run dev` starts the frontend.
+- `vp run build` runs `tsc -b` and the Vite+ production build.
+- `vp run lint` runs the configured Oxlint checks.
+- `vp run preview` serves the production build locally.
+
+Use Bun to change frontend dependencies so `package.json` and `bun.lock` stay
+in sync. Check `package.json` and `vite.config.ts` before choosing commands:
+`vp <name>` may invoke a Vite+ built-in command, while `vp run <name>` invokes
+a package script.
+
+There is no frontend test script currently defined. If adding tests, first
+check the configured Vite+ test workflow and keep tests focused on the changed
+behavior.

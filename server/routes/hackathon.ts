@@ -1,8 +1,8 @@
-import { db } from "@server/db";
+// import { db } from "@server/db";
 // import { sessionMiddleware } from "@server/middlewares";
 import { Hono } from "hono";
-import { hackathonService } from "@server/services";
-import { Hackathon } from "@server/db/schemas";
+// import { hackathonService } from "@server/services";
+import type { Hackathon } from "@server/db/schemas";
 import { format } from "date-fns";
 
 const app = new Hono();

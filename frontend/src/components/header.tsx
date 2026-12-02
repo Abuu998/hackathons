@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import { ModeToggle } from "./mode-toggle";
 import { Code2, Compass, House } from "lucide-react";
+import { AuthedUser, SignedIn, SignedOut } from "./auth/authed";
 
 export function Header() {
 	const [isScrolled, setIsScrolled] = useState(false);
@@ -14,6 +16,7 @@ export function Header() {
 
 		return () => window.removeEventListener("scroll", updateScrollState);
 	}, []);
+
 	return (
 		<header
 			className={`sticky top-0 z-50 border-b transition-all duration-300 ease-out motion-reduce:transition-none ${
@@ -47,7 +50,7 @@ export function Header() {
 							to="/"
 							activeOptions={{ exact: true }}
 							aria-label="Home"
-							className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
+							className="inline-flex items-center gap-2 rounded-full px-2 py-1.5 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm sm:px-3"
 						>
 							<House className="size-4 sm:hidden" />
 							<span className="hidden sm:inline">Home</span>
@@ -56,7 +59,7 @@ export function Header() {
 							to="/hackathons"
 							activeOptions={{ exact: true }}
 							aria-label="Hackathons"
-							className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
+							className="inline-flex items-center gap-2 rounded-full px-2 py-1.5 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm sm:px-3"
 						>
 							<Compass className="size-4 sm:hidden" />
 							<span className="hidden sm:inline">Explore</span>
@@ -64,8 +67,28 @@ export function Header() {
 					</div>
 				</div>
 
-				<div className="flex items-center">
+				<div className="flex items-center gap-1 sm:gap-3">
+					<div className="flex items-center gap-1">
+						<SignedOut>
+							<Link to="/signin">
+								<Button
+									variant="outline"
+									className="px-2 text-xs sm:px-2.5 sm:text-sm"
+								>
+									Sign in
+								</Button>
+							</Link>
+							<Link to="/signup">
+								<Button className="px-2 text-xs sm:px-2.5 sm:text-sm">
+									Sign up
+								</Button>
+							</Link>
+						</SignedOut>
+					</div>
 					<ModeToggle />
+					<SignedIn>
+						<AuthedUser />
+					</SignedIn>
 				</div>
 			</nav>
 		</header>
