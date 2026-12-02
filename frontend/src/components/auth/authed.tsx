@@ -95,7 +95,10 @@ export function AuthedUser({ size = "default" }: AuthedUserProps) {
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
 				<DropdownMenuGroup>
-					<DropdownMenuItem variant="destructive">
+					<DropdownMenuItem
+						variant="destructive"
+						onClick={() => authClient.signOut()}
+					>
 						<LogOut />
 						Sign out
 					</DropdownMenuItem>

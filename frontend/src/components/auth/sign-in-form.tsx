@@ -24,8 +24,10 @@ import {
 	InputGroupInput,
 } from "../ui/input-group";
 import { Checkbox } from "../ui/checkbox";
+import { useSearch } from "@tanstack/react-router";
 
 export function SignInForm() {
+	const { redirectTo } = useSearch({ from: "/_auth" });
 	const navigate = useNavigate();
 	const [show, setShow] = useState(false);
 	const [authError, setAuthError] = useState<string | null>(null);
@@ -57,7 +59,10 @@ export function SignInForm() {
 					return;
 				}
 
-				await navigate({ to: "/hackathons", replace: true });
+				await navigate({
+					to: redirectTo || "/hackathons",
+					replace: true,
+				});
 			} catch (error) {
 				setAuthError(
 					error instanceof Error
@@ -172,10 +177,6 @@ export function SignInForm() {
 
 				<form.Field name="rememberMe">
 					{(field) => {
-						const isInvalid =
-							field.state.meta.isTouched &&
-							!field.state.meta.isValid;
-
 						return (
 							<Field orientation="horizontal">
 								<Checkbox

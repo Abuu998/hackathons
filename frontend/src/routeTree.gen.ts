@@ -10,43 +10,68 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as HackathonsRouteRouteImport } from './routes/hackathons/route'
 import { Route as AuthSigninRouteImport } from './routes/_auth/signin'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as HackathonsIndexRouteImport } from './routes/hackathons/index'
 import { Route as HackathonsHackathonIdRouteImport } from './routes/hackathons/$hackathonId'
+import { Route as HackathonsAuthenticatedRouteImport } from './routes/hackathons/_authenticated'
+import { Route as HackathonsAuthenticatedCreateRouteImport } from './routes/hackathons/_authenticated/create'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthSigninRoute = AuthSigninRouteImport.update({
-  id: '/_auth/signin',
-  path: '/signin',
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
   getParentRoute: () => rootRouteImport,
+} as any)
+const HackathonsRouteRoute = HackathonsRouteRouteImport.update({
+  id: '/hackathons',
+  path: '/hackathons',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthSigninRoute = AuthSigninRouteImport.update({
+  id: '/signin',
+  path: '/signin',
+  getParentRoute: () => AuthRoute,
 } as any)
 const AuthSignupRoute = AuthSignupRouteImport.update({
-  id: '/_auth/signup',
+  id: '/signup',
   path: '/signup',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthRoute,
 } as any)
 const HackathonsIndexRoute = HackathonsIndexRouteImport.update({
-  id: '/hackathons/',
-  path: '/hackathons/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => HackathonsRouteRoute,
 } as any)
 const HackathonsHackathonIdRoute = HackathonsHackathonIdRouteImport.update({
-  id: '/hackathons/$hackathonId',
-  path: '/hackathons/$hackathonId',
-  getParentRoute: () => rootRouteImport,
+  id: '/$hackathonId',
+  path: '/$hackathonId',
+  getParentRoute: () => HackathonsRouteRoute,
 } as any)
+const HackathonsAuthenticatedRoute = HackathonsAuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => HackathonsRouteRoute,
+} as any)
+const HackathonsAuthenticatedCreateRoute =
+  HackathonsAuthenticatedCreateRouteImport.update({
+    id: '/create',
+    path: '/create',
+    getParentRoute: () => HackathonsAuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/hackathons': typeof HackathonsRouteRouteWithChildren
   '/signin': typeof AuthSigninRoute
   '/signup': typeof AuthSignupRoute
   '/hackathons/$hackathonId': typeof HackathonsHackathonIdRoute
   '/hackathons/': typeof HackathonsIndexRoute
+  '/hackathons/create': typeof HackathonsAuthenticatedCreateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,36 +79,55 @@ export interface FileRoutesByTo {
   '/signup': typeof AuthSignupRoute
   '/hackathons/$hackathonId': typeof HackathonsHackathonIdRoute
   '/hackathons': typeof HackathonsIndexRoute
+  '/hackathons/create': typeof HackathonsAuthenticatedCreateRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/hackathons': typeof HackathonsRouteRouteWithChildren
+  '/_auth': typeof AuthRouteWithChildren
   '/_auth/signin': typeof AuthSigninRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/hackathons/$hackathonId': typeof HackathonsHackathonIdRoute
+  '/hackathons/_authenticated': typeof HackathonsAuthenticatedRouteWithChildren
   '/hackathons/': typeof HackathonsIndexRoute
+  '/hackathons/_authenticated/create': typeof HackathonsAuthenticatedCreateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/signin' | '/signup' | '/hackathons/$hackathonId' | '/hackathons/'
+    | '/'
+    | '/hackathons'
+    | '/signin'
+    | '/signup'
+    | '/hackathons/$hackathonId'
+    | '/hackathons/'
+    | '/hackathons/create'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/signin' | '/signup' | '/hackathons/$hackathonId' | '/hackathons'
+  to:
+    | '/'
+    | '/signin'
+    | '/signup'
+    | '/hackathons/$hackathonId'
+    | '/hackathons'
+    | '/hackathons/create'
   id:
     | '__root__'
     | '/'
+    | '/hackathons'
+    | '/_auth'
     | '/_auth/signin'
     | '/_auth/signup'
     | '/hackathons/$hackathonId'
+    | '/hackathons/_authenticated'
     | '/hackathons/'
+    | '/hackathons/_authenticated/create'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AuthSigninRoute: typeof AuthSigninRoute
-  AuthSignupRoute: typeof AuthSignupRoute
-  HackathonsHackathonIdRoute: typeof HackathonsHackathonIdRoute
-  HackathonsIndexRoute: typeof HackathonsIndexRoute
+  HackathonsRouteRoute: typeof HackathonsRouteRouteWithChildren
+  AuthRoute: typeof AuthRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -95,43 +139,111 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hackathons': {
+      id: '/hackathons'
+      path: '/hackathons'
+      fullPath: '/hackathons'
+      preLoaderRoute: typeof HackathonsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_auth/signin': {
       id: '/_auth/signin'
       path: '/signin'
       fullPath: '/signin'
       preLoaderRoute: typeof AuthSigninRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AuthRoute
     }
     '/_auth/signup': {
       id: '/_auth/signup'
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof AuthSignupRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AuthRoute
     }
     '/hackathons/': {
       id: '/hackathons/'
-      path: '/hackathons'
+      path: '/'
       fullPath: '/hackathons/'
       preLoaderRoute: typeof HackathonsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof HackathonsRouteRoute
     }
     '/hackathons/$hackathonId': {
       id: '/hackathons/$hackathonId'
-      path: '/hackathons/$hackathonId'
+      path: '/$hackathonId'
       fullPath: '/hackathons/$hackathonId'
       preLoaderRoute: typeof HackathonsHackathonIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof HackathonsRouteRoute
+    }
+    '/hackathons/_authenticated': {
+      id: '/hackathons/_authenticated'
+      path: ''
+      fullPath: '/hackathons'
+      preLoaderRoute: typeof HackathonsAuthenticatedRouteImport
+      parentRoute: typeof HackathonsRouteRoute
+    }
+    '/hackathons/_authenticated/create': {
+      id: '/hackathons/_authenticated/create'
+      path: '/create'
+      fullPath: '/hackathons/create'
+      preLoaderRoute: typeof HackathonsAuthenticatedCreateRouteImport
+      parentRoute: typeof HackathonsAuthenticatedRoute
     }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+interface HackathonsAuthenticatedRouteChildren {
+  HackathonsAuthenticatedCreateRoute: typeof HackathonsAuthenticatedCreateRoute
+}
+
+const HackathonsAuthenticatedRouteChildren: HackathonsAuthenticatedRouteChildren =
+  {
+    HackathonsAuthenticatedCreateRoute: HackathonsAuthenticatedCreateRoute,
+  }
+
+const HackathonsAuthenticatedRouteWithChildren =
+  HackathonsAuthenticatedRoute._addFileChildren(
+    HackathonsAuthenticatedRouteChildren,
+  )
+
+interface HackathonsRouteRouteChildren {
+  HackathonsHackathonIdRoute: typeof HackathonsHackathonIdRoute
+  HackathonsAuthenticatedRoute: typeof HackathonsAuthenticatedRouteWithChildren
+  HackathonsIndexRoute: typeof HackathonsIndexRoute
+}
+
+const HackathonsRouteRouteChildren: HackathonsRouteRouteChildren = {
+  HackathonsHackathonIdRoute: HackathonsHackathonIdRoute,
+  HackathonsAuthenticatedRoute: HackathonsAuthenticatedRouteWithChildren,
+  HackathonsIndexRoute: HackathonsIndexRoute,
+}
+
+const HackathonsRouteRouteWithChildren = HackathonsRouteRoute._addFileChildren(
+  HackathonsRouteRouteChildren,
+)
+
+interface AuthRouteChildren {
+  AuthSigninRoute: typeof AuthSigninRoute
+  AuthSignupRoute: typeof AuthSignupRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
   AuthSigninRoute: AuthSigninRoute,
   AuthSignupRoute: AuthSignupRoute,
-  HackathonsHackathonIdRoute: HackathonsHackathonIdRoute,
-  HackathonsIndexRoute: HackathonsIndexRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  HackathonsRouteRoute: HackathonsRouteRouteWithChildren,
+  AuthRoute: AuthRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

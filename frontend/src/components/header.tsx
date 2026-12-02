@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { ModeToggle } from "./mode-toggle";
-import { Code2, Compass, House } from "lucide-react";
+import { Code2, Compass, House, Plus } from "lucide-react";
 import { AuthedUser, SignedIn, SignedOut } from "./auth/authed";
 
 export function Header() {
@@ -69,6 +69,17 @@ export function Header() {
 
 				<div className="flex items-center gap-1 sm:gap-3">
 					<div className="flex items-center gap-1">
+						<SignedIn>
+							<Link to="/hackathons/create">
+								<Button
+									variant="outline"
+									className="px-2 text-xs sm:px-2.5 sm:text-sm"
+								>
+									<Plus />
+									Create Hackathon
+								</Button>
+							</Link>
+						</SignedIn>
 						<SignedOut>
 							<Link to="/signin">
 								<Button

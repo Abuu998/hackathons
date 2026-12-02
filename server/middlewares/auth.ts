@@ -3,7 +3,7 @@ import { createMiddleware } from "hono/factory";
 
 type Env = {
 	Variables: {
-		session: typeof auth.$Infer.Session | null;
+		user: typeof auth.$Infer.Session.user | null;
 	};
 };
 export const sessionMiddleware = createMiddleware<Env>(async (c, next) => {
@@ -15,6 +15,6 @@ export const sessionMiddleware = createMiddleware<Env>(async (c, next) => {
 		return c.json({ error: "Unauthorized" }, 401);
 	}
 
-	c.set("session", session);
+	c.set("user", session.user);
 	await next();
 });

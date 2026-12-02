@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/field";
 import { signUpSchema } from "@/schemas/auth";
 import { useForm } from "@tanstack/react-form";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
 	ArrowRight,
 	Eye,
@@ -27,6 +27,7 @@ import {
 } from "../ui/input-group";
 
 export function SignUpForm() {
+	const { redirectTo } = useSearch({ from: "/_auth" });
 	const navigate = useNavigate();
 	const [show, setShow] = useState({
 		password: false,
@@ -62,7 +63,10 @@ export function SignUpForm() {
 					return;
 				}
 
-				await navigate({ to: "/hackathons", replace: true });
+				await navigate({
+					to: redirectTo || "/hackathons",
+					replace: true,
+				});
 			} catch (error) {
 				setAuthError(
 					error instanceof Error
