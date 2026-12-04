@@ -1,8 +1,10 @@
 import { client } from "@/lib/rpc";
+import type { CreateHackathonInput } from "@server/validations";
 import {
 	useQuery,
 	queryOptions,
-	// useMutation,
+	useMutation,
+	useQueryClient,
 } from "@tanstack/react-query";
 
 export const HACKATHONS_KEY = "hackathons";
@@ -22,14 +24,20 @@ export const hackathonQueryOptions = () =>
 
 export const useHackathonQuery = () => useQuery(hackathonQueryOptions());
 
-// export const useCreateHackathon = () => {
-// 	return useMutation({
-// 		mutationFn: async (data: CreateHackathonInput) => {
-// 			const res = await client.api.hackathons.$post({ json: data });
+export const useCreateHackathon = () => {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (data: CreateHackathonInput) => {
+			const res = await client.api.hackathons.$post({ json: data });
 
-// 			if (!res.ok) throw new Error("Failed to create hackathon");
+			if (!res.ok) throw new Error("Failed to create hackathon");
 
-// 			return await res.json();
-// 		},
-// 	});
-// };
+			return await res.json();
+		},
+		onSuccess: async () => {
+			void queryClient.invalidateQueries({
+				queryKey: [HACKATHONS_KEY],
+			});
+		},
+	});
+};

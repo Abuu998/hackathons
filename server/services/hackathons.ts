@@ -4,7 +4,7 @@ import {
 	participants,
 	type CreateHackathon,
 } from "@server/db/schema";
-import { CreateHackathonInput } from "@server/validations";
+import type { CreateHackathonInput } from "@server/validations";
 import { eq } from "drizzle-orm";
 
 async function findAll() {

@@ -20,8 +20,12 @@ import {
 	type CreateHackathonInput,
 } from "@server/validations";
 import { useForm } from "@tanstack/react-form";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { format, formatISO, parseISO } from "date-fns";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+	format,
+	// formatISO,
+	parseISO,
+} from "date-fns";
 import {
 	ArrowLeft,
 	ArrowRight,
@@ -29,6 +33,7 @@ import {
 	LoaderCircle,
 } from "lucide-react";
 import { useState } from "react";
+import { useCreateHackathon } from "@/queries";
 
 export const Route = createFileRoute("/hackathons/_authenticated/create")({
 	component: CreateHackathon,
@@ -96,7 +101,9 @@ function DatePickerField({
 }
 
 function CreateHackathon() {
+	const navigate = useNavigate();
 	const [formMessage, setFormMessage] = useState<string | null>(null);
+	const createHackathonMutation = useCreateHackathon();
 	const defaultValues: CreateHackathonInput = {
 		name: "",
 		slug: "",
@@ -115,27 +122,34 @@ function CreateHackathon() {
 			onSubmit: createHackathonSchema,
 		},
 		onSubmit: async ({ value }) => {
-			const newHackathon = {
-				...value,
-				startDate: formatISO(value.startDate, {
-					representation: "date",
-				}),
-				endDate: formatISO(value.endDate, { representation: "date" }),
-				registrationStartDate: value.registrationStartDate
-					? formatISO(value.registrationStartDate, {
-							representation: "date",
-						})
-					: undefined,
-				registrationEndDate: value.registrationEndDate
-					? formatISO(value.registrationEndDate, {
-							representation: "date",
-						})
-					: undefined,
-			};
-			console.log("Submitting new hackathon:", newHackathon);
-			setFormMessage(
-				"Your form is valid, but hackathon creation is not connected yet.",
-			);
+			// const newHackathon = {
+			// 	...value,
+			// 	startDate: formatISO(value.startDate, {
+			// 		representation: "date",
+			// 	}),
+			// 	endDate: formatISO(value.endDate, { representation: "date" }),
+			// 	registrationStartDate: value.registrationStartDate
+			// 		? formatISO(value.registrationStartDate, {
+			// 				representation: "date",
+			// 			})
+			// 		: undefined,
+			// 	registrationEndDate: value.registrationEndDate
+			// 		? formatISO(value.registrationEndDate, {
+			// 				representation: "date",
+			// 			})
+			// 		: undefined,
+			// };
+
+			try {
+				createHackathonMutation.mutate(value);
+				navigate({ to: "/hackathons" });
+			} catch (err) {
+				setFormMessage(
+					err instanceof Error
+						? err.message
+						: "An error occurred while creating the hackathon. Please try again.",
+				);
+			}
 		},
 	});
 
