@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6a274363-5201-42d0-900f-684629a1b9c0",
+  "prevIds": [
+    "6143dfb7-b271-4b72-aada-54c79dd5f4ae"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "hackathons"
+      ],
+      "writes": [
+        "s|uq|public.hackathons.hackathons_slug_key",
+        "n|uq|public.hackathons.hackathons_slug_key",
+        "e|uq|public.hackathons.hackathons_slug_key",
+        "n|con|public.hackathons.hackathons_slug_key",
+        "n|rel|public.hackathons_slug_key"
+      ],
+      "reads": [
+        "n|tbl|public.hackathons",
+        "n|sch|public",
+        "n|col|public.hackathons.slug"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "hackathons",
+        "name": "hackathons_slug_key",
+        "nameExplicit": false,
+        "columns": [
+          "slug"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

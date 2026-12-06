@@ -17,8 +17,8 @@ export const createHackathonSchema = z
 		isOnline: z.boolean(),
 		startDate: dateString,
 		endDate: dateString,
-		registrationStartDate: z.date().optional(),
-		registrationEndDate: z.date().optional(),
+		registrationStartDate: dateString.optional(),
+		registrationEndDate: dateString.optional(),
 	})
 	.superRefine((hackathon, context) => {
 		if (Date.parse(hackathon.endDate) < Date.parse(hackathon.startDate)) {
@@ -32,7 +32,8 @@ export const createHackathonSchema = z
 		if (
 			hackathon.registrationStartDate &&
 			hackathon.registrationEndDate &&
-			hackathon.registrationEndDate < hackathon.registrationStartDate
+			Date.parse(hackathon.registrationEndDate) <
+				Date.parse(hackathon.registrationStartDate)
 		) {
 			context.addIssue({
 				code: "custom",

@@ -2,6 +2,7 @@ import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Header } from "@/components/header";
+import { Toaster } from "@/components/ui/sonner";
 
 interface MyRouterContext {
 	queryClient: QueryClient;
@@ -17,6 +18,7 @@ function RootLayout() {
 				<div className="h-full">
 					<Outlet />
 				</div>
+				<Toaster />
 			</QueryClientProvider>
 		</ThemeProvider>
 	);

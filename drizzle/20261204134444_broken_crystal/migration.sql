@@ -1,0 +1,1 @@
+ALTER TABLE "hackathons" ADD CONSTRAINT "hackathons_slug_key" UNIQUE("slug");

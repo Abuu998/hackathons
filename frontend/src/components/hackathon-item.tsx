@@ -6,12 +6,18 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import type { Hackathon } from "@/lib/rpc";
+import type { HackathonListItem } from "@/queries";
 import { format } from "date-fns";
-import { CalendarDays, LaptopMinimal, MapPin, Users } from "lucide-react";
+import {
+	CalendarDays,
+	LaptopMinimal,
+	LoaderCircle,
+	MapPin,
+	Users,
+} from "lucide-react";
 
 type Props = {
-	item: Hackathon;
+	item: HackathonListItem;
 };
 
 function formatEventDate(value: string) {
@@ -52,6 +58,14 @@ export function HackathonItem({ item }: Props) {
 						{item.isOnline ? "Online" : "On site"}
 					</Badge>
 				</div>
+				{item.isPending && (
+					<div className="absolute right-4 top-4">
+						<Badge variant="secondary">
+							<LoaderCircle className="animate-spin" />
+							Creating
+						</Badge>
+					</div>
+				)}
 				{item.logoUrl && (
 					<div className="absolute bottom-3 right-4 flex size-12 items-center justify-center overflow-hidden rounded-lg border bg-background p-1 shadow-sm">
 						<img

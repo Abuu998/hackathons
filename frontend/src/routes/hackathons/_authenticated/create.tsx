@@ -21,18 +21,13 @@ import {
 } from "@server/validations";
 import { useForm } from "@tanstack/react-form";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import {
-	format,
-	// formatISO,
-	parseISO,
-} from "date-fns";
+import { format, formatISO, type DateArg, parseISO } from "date-fns";
 import {
 	ArrowLeft,
 	ArrowRight,
 	CalendarDays,
 	LoaderCircle,
 } from "lucide-react";
-import { useState } from "react";
 import { useCreateHackathon } from "@/queries";
 
 export const Route = createFileRoute("/hackathons/_authenticated/create")({
@@ -42,8 +37,8 @@ export const Route = createFileRoute("/hackathons/_authenticated/create")({
 type DatePickerFieldProps = {
 	id: string;
 	label: string;
-	value?: Date;
-	onChange: (value: Date | undefined) => void;
+	value?: DateArg<Date> | undefined;
+	onChange: (value: DateArg<Date> | undefined) => void;
 	onBlur: () => void;
 	isInvalid: boolean;
 	errors: Array<{ message?: string } | undefined>;
@@ -87,7 +82,7 @@ function DatePickerField({
 				<PopoverContent className="w-auto p-0" align="start">
 					<Calendar
 						mode="single"
-						selected={value}
+						selected={value as Date}
 						onSelect={(date) => {
 							onChange(date);
 							onBlur();
@@ -101,9 +96,9 @@ function DatePickerField({
 }
 
 function CreateHackathon() {
+	const { user } = Route.useRouteContext();
 	const navigate = useNavigate();
-	const [formMessage, setFormMessage] = useState<string | null>(null);
-	const createHackathonMutation = useCreateHackathon();
+	const createHackathonMutation = useCreateHackathon(user.id);
 	const defaultValues: CreateHackathonInput = {
 		name: "",
 		slug: "",
@@ -122,34 +117,26 @@ function CreateHackathon() {
 			onSubmit: createHackathonSchema,
 		},
 		onSubmit: async ({ value }) => {
-			// const newHackathon = {
-			// 	...value,
-			// 	startDate: formatISO(value.startDate, {
-			// 		representation: "date",
-			// 	}),
-			// 	endDate: formatISO(value.endDate, { representation: "date" }),
-			// 	registrationStartDate: value.registrationStartDate
-			// 		? formatISO(value.registrationStartDate, {
-			// 				representation: "date",
-			// 			})
-			// 		: undefined,
-			// 	registrationEndDate: value.registrationEndDate
-			// 		? formatISO(value.registrationEndDate, {
-			// 				representation: "date",
-			// 			})
-			// 		: undefined,
-			// };
+			const newHackathon = {
+				...value,
+				startDate: formatISO(value.startDate, {
+					representation: "date",
+				}),
+				endDate: formatISO(value.endDate, { representation: "date" }),
+				registrationStartDate: value.registrationStartDate
+					? formatISO(value.registrationStartDate, {
+							representation: "date",
+						})
+					: undefined,
+				registrationEndDate: value.registrationEndDate
+					? formatISO(value.registrationEndDate, {
+							representation: "date",
+						})
+					: undefined,
+			};
 
-			try {
-				createHackathonMutation.mutate(value);
-				navigate({ to: "/hackathons" });
-			} catch (err) {
-				setFormMessage(
-					err instanceof Error
-						? err.message
-						: "An error occurred while creating the hackathon. Please try again.",
-				);
-			}
+			createHackathonMutation.mutate(newHackathon);
+			void navigate({ to: "/hackathons" });
 		},
 	});
 
@@ -183,7 +170,6 @@ function CreateHackathon() {
 						onSubmit={(event) => {
 							event.preventDefault();
 							event.stopPropagation();
-							setFormMessage(null);
 							void form.handleSubmit();
 						}}
 					>
@@ -430,10 +416,10 @@ function CreateHackathon() {
 												onChange={(date) =>
 													field.handleChange(
 														date
-															? format(
-																	date,
-																	"yyyy-MM-dd",
-																)
+															? formatISO(date, {
+																	representation:
+																		"date",
+																})
 															: "",
 													)
 												}
@@ -458,7 +444,16 @@ function CreateHackathon() {
 												id={field.name}
 												label="Registration opens"
 												value={field.state.value}
-												onChange={field.handleChange}
+												onChange={(date) =>
+													field.handleChange(
+														date
+															? formatISO(date, {
+																	representation:
+																		"date",
+																})
+															: "",
+													)
+												}
 												onBlur={field.handleBlur}
 												isInvalid={isInvalid}
 												errors={field.state.meta.errors}
@@ -478,7 +473,16 @@ function CreateHackathon() {
 												id={field.name}
 												label="Registration closes"
 												value={field.state.value}
-												onChange={field.handleChange}
+												onChange={(date) =>
+													field.handleChange(
+														date
+															? formatISO(date, {
+																	representation:
+																		"date",
+																})
+															: "",
+													)
+												}
 												onBlur={field.handleBlur}
 												isInvalid={isInvalid}
 												errors={field.state.meta.errors}
@@ -488,15 +492,6 @@ function CreateHackathon() {
 								</form.Field>
 							</div>
 						</FieldGroup>
-
-						{formMessage && (
-							<p
-								role="status"
-								className="rounded-lg border border-border bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground"
-							>
-								{formMessage}
-							</p>
-						)}
 
 						<div className="flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:justify-end">
 							<Button
@@ -517,12 +512,17 @@ function CreateHackathon() {
 									<Button
 										type="submit"
 										className="gap-2"
-										disabled={isSubmitting || !canSubmit}
+										disabled={
+											isSubmitting ||
+											createHackathonMutation.isPending ||
+											!canSubmit
+										}
 									>
-										{isSubmitting ? (
+										{isSubmitting ||
+										createHackathonMutation.isPending ? (
 											<>
 												<LoaderCircle className="animate-spin" />
-												Checking details...
+												Creating hackathon...
 											</>
 										) : (
 											<>
