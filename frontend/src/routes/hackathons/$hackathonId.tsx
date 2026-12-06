@@ -7,16 +7,21 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
+import { authClient } from "@/lib/auth-client";
 import { hackathonQueryOptions } from "@/queries";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { format } from "date-fns";
+import { toast } from "sonner";
 import {
 	ArrowLeft,
 	CalendarDays,
 	ExternalLink,
 	LaptopMinimal,
 	MapPin,
+	Pencil,
 	Users,
+	Trash2,
+	UserPlus,
 } from "lucide-react";
 
 export const Route = createFileRoute("/hackathons/$hackathonId")({
@@ -42,14 +47,19 @@ function formatDate(value: string) {
 
 	return Number.isNaN(date.getTime())
 		? value
-		: format(date, "EEE, MMM d, yyyy 'at' h:mm a");
+		: format(date, "EEE, dd MMM, yyyy 'at' h:mm a");
 }
 
 function HackathonDetail() {
 	const { hackathon } = Route.useLoaderData();
+	const { data: session } = authClient.useSession();
+	const isOwner = session?.user.id === hackathon.ownerId;
 	const location = hackathon.isOnline
 		? "Online"
 		: hackathon.location || "Location to be announced";
+	const showComingSoon = (action: string) => {
+		toast.info(`${action} functionality is coming soon.`);
+	};
 
 	return (
 		<main className="p-2">
@@ -114,6 +124,41 @@ function HackathonDetail() {
 						</div>
 					</div>
 				</section>
+
+				<Card>
+					<CardHeader>
+						<CardTitle>Hackathon actions</CardTitle>
+						<CardDescription>
+							{isOwner
+								? "Join this event or manage its details."
+								: "Take part in this hackathon."}
+						</CardDescription>
+					</CardHeader>
+					<CardContent className="flex flex-wrap gap-3">
+						<Button onClick={() => showComingSoon("Joining")}>
+							<UserPlus />
+							Join hackathon
+						</Button>
+						{isOwner && (
+							<>
+								<Button
+									variant="outline"
+									onClick={() => showComingSoon("Editing")}
+								>
+									<Pencil />
+									Edit
+								</Button>
+								<Button
+									variant="destructive"
+									onClick={() => showComingSoon("Deleting")}
+								>
+									<Trash2 />
+									Delete
+								</Button>
+							</>
+						)}
+					</CardContent>
+				</Card>
 
 				<div className="grid gap-6 md:grid-cols-2">
 					<Card>

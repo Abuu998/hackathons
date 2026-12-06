@@ -125,17 +125,19 @@ function Index() {
 							</h2>
 						</div>
 						{hackathons.length > 0 && (
-							<Badge variant="outline">
-								{hackathons.length}{" "}
-								{hackathons.length === 1
-									? "hackathon"
-									: "hackathons"}
-							</Badge>
+							<Link to="/hackathons">
+								<Badge variant="outline">
+									Explore all {hackathons.length}{" "}
+									{hackathons.length === 1
+										? "hackathon"
+										: "hackathons"}
+								</Badge>
+							</Link>
 						)}
 					</div>
 
 					{hackathons.length > 0 ? (
-						<HackathonList data={hackathons} />
+						<HackathonList data={hackathons.slice(0, 3)} />
 					) : (
 						<Card className="border-dashed bg-muted/20">
 							<CardContent className="flex flex-col items-center gap-3 py-12 text-center">

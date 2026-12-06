@@ -28,3 +28,6 @@ dist-ssr
 
 .env*
 !.env.example
+
+*compose.yml
+!compose.yml

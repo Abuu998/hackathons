@@ -10,11 +10,12 @@ import {
 } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { defineRelationsPart } from "drizzle-orm";
+import { generateId } from "@server/lib/utils";
 
 export const hackathons = pgTable(
 	"hackathons",
 	{
-		id: text("id").primaryKey(),
+		id: text("id").primaryKey().notNull().$defaultFn(generateId),
 		name: text("name").notNull(),
 		slug: text("").notNull().unique(),
 		description: text(),
