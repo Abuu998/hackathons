@@ -1,6 +1,6 @@
 import { HackathonList } from "@/components/hackathon-list";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
 	Card,
 	CardContent,
@@ -53,9 +53,10 @@ function Index() {
 									</span>
 								</h1>
 								<p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-									Find hackathons that bring your ideas to
-									life. Discover events, meet fellow builders,
-									and make something that matters.
+									Find and Create hackathons that bring your
+									ideas to life. Discover, create events, meet
+									fellow builders, and make something that
+									matters.
 								</p>
 							</div>
 							<Link to="/hackathons">
@@ -72,7 +73,8 @@ function Index() {
 									Find your format
 								</CardTitle>
 								<CardDescription>
-									Choose an event style that works for you.
+									Choose, or create an event style that works
+									for you.
 								</CardDescription>
 							</CardHeader>
 							<CardContent className="space-y-3">

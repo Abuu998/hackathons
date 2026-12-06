@@ -21,7 +21,7 @@ import {
 
 export const Route = createFileRoute("/hackathons/$hackathonId")({
 	loader: async ({ context, params }) => {
-		const hackathons = await context.queryClient.ensureQueryData(
+		const hackathons = await context.queryClient.query(
 			hackathonQueryOptions(),
 		);
 		const hackathon = hackathons.find(
@@ -55,7 +55,7 @@ function HackathonDetail() {
 		<main className="p-2">
 			<div className="wrapper space-y-6 py-6 md:space-y-8 md:py-10">
 				<Link
-					to="/"
+					to="/hackathons"
 					className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
 				>
 					<ArrowLeft className="size-4" />

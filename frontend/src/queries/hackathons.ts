@@ -1,5 +1,9 @@
 import { client } from "@/lib/rpc";
-import { useQuery, queryOptions } from "@tanstack/react-query";
+import {
+	useQuery,
+	queryOptions,
+	// useMutation,
+} from "@tanstack/react-query";
 
 export const HACKATHONS_KEY = "hackathons";
 
@@ -17,3 +21,15 @@ export const hackathonQueryOptions = () =>
 	});
 
 export const useHackathonQuery = () => useQuery(hackathonQueryOptions());
+
+// export const useCreateHackathon = () => {
+// 	return useMutation({
+// 		mutationFn: async (data: CreateHackathonInput) => {
+// 			const res = await client.api.hackathons.$post({ json: data });
+
+// 			if (!res.ok) throw new Error("Failed to create hackathon");
+
+// 			return await res.json();
+// 		},
+// 	});
+// };
