@@ -1,127 +1,131 @@
 import { client } from "@/lib/rpc";
 import type { Hackathon } from "@/lib/rpc";
 import { generateId } from "@server/lib/utils";
-import type { CreateHackathonInput } from "@server/validations";
+import type { CreateHackathon } from "@server/validations";
 import { toast } from "sonner";
-import {
-	useQuery,
-	queryOptions,
-	useMutation,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { useQuery, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const HACKATHONS_KEY = "hackathons";
 
 export type HackathonListItem = Hackathon & { isPending?: true };
 
-export const hackathonQueryOptions = () =>
-	queryOptions({
-		queryKey: [HACKATHONS_KEY],
-		queryFn: async () => {
-			const res = await client.api.hackathons.$get();
+export const hackathonQueryOptions = ({
+  limit = 10,
+  offset = 0,
+}: {
+  limit?: number;
+  offset?: number;
+}) =>
+  queryOptions({
+    queryKey: [HACKATHONS_KEY, { limit }, { offset }],
+    queryFn: async () => {
+      const res = await client.api.hackathons.$get({
+        query: {
+          limit: limit.toString(),
+          offset: offset.toString(),
+        },
+      });
 
-			if (!res.ok) throw new Error("Failed to fetch hackathons");
+      if (!res.ok) throw new Error("Failed to fetch hackathons");
 
-			return await res.json();
-		},
-		gcTime: 60 * 60 * 24 * 1000, // refetch every 24 hours unless invalidated
-	});
+      const data = await res.json();
+      return data.hackathons;
+    },
+    staleTime: 60 * 60 * 24 * 1000, // refetch every 24 hours unless invalidated
+  });
 
-export const useHackathonQuery = () => useQuery(hackathonQueryOptions());
+export const useHackathonQuery = () => useQuery(hackathonQueryOptions({}));
 
 export const useCreateHackathon = (ownerId: string) => {
-	const queryClient = useQueryClient();
-	const queryKey = [HACKATHONS_KEY];
+  const queryClient = useQueryClient();
+  const queryKey = [HACKATHONS_KEY] as const;
 
-	return useMutation({
-		mutationFn: async (data: CreateHackathonInput) => {
-			const res = await client.api.hackathons.$post({
-				json: data,
-			});
+  const updateFirstPage = (updater: (hackathons: HackathonListItem[]) => HackathonListItem[]) => {
+    for (const [key, hackathons] of queryClient.getQueriesData<HackathonListItem[]>({ queryKey })) {
+      const offset =
+        typeof key[2] === "object" && key[2] !== null
+          ? (key[2] as { offset?: number }).offset
+          : undefined;
 
-			if (!res.ok) throw new Error("Failed to create hackathon");
+      if (key.length > 1 && offset !== undefined && offset !== 0) {
+        continue;
+      }
 
-			return await res.json();
-		},
-		onMutate: async (data) => {
-			await queryClient.cancelQueries({ queryKey });
+      if (hackathons) {
+        queryClient.setQueryData(key, updater(hackathons));
+      }
+    }
+  };
 
-			const previousHackathons =
-				queryClient.getQueryData<HackathonListItem[]>(queryKey);
-			const now = new Date().toISOString();
-			const optimisticHackathon: HackathonListItem = {
-				id: generateId(),
-				name: data.name,
-				slug: data.slug,
-				description: data.description ?? null,
-				location: data.location ?? null,
-				isOnline: data.isOnline,
-				startDate: data.startDate,
-				endDate: data.endDate,
-				registrationStartDate: data.registrationStartDate ?? null,
-				registrationEndDate: data.registrationEndDate ?? null,
-				maxTeamSize: 4,
-				website: null,
-				bannerUrl: null,
-				logoUrl: null,
-				ownerId,
-				createdAt: now,
-				updatedAt: now,
-				isPending: true,
-			};
+  return useMutation({
+    mutationFn: async (data: CreateHackathon) => {
+      const res = await client.api.hackathons.$post({
+        json: data,
+      });
 
-			queryClient.setQueryData<HackathonListItem[]>(
-				queryKey,
-				(current = []) => [optimisticHackathon, ...current],
-			);
+      if (!res.ok) throw new Error("Failed to create hackathon");
 
-			return {
-				previousHackathons,
-				optimisticId: optimisticHackathon.id,
-			};
-		},
-		onError: (error, _data, context) => {
-			if (context?.previousHackathons) {
-				queryClient.setQueryData(queryKey, context.previousHackathons);
-			} else if (context) {
-				queryClient.setQueryData<HackathonListItem[]>(
-					queryKey,
-					(current = []) =>
-						current.filter(
-							(hackathon) =>
-								hackathon.id !== context.optimisticId,
-						),
-				);
-			}
+      const resData = await res.json();
+      return resData.hackathon;
+    },
+    onMutate: async (data) => {
+      await queryClient.cancelQueries({ queryKey });
 
-			toast.error(
-				error instanceof Error
-					? error.message
-					: "Failed to create hackathon",
-			);
-		},
-		onSuccess: (createdHackathon, _data, context) => {
-			queryClient.setQueryData<HackathonListItem[]>(
-				queryKey,
-				(current = []) => {
-					if (!context) return [createdHackathon, ...current];
+      const previousHackathons = queryClient.getQueriesData<HackathonListItem[]>({ queryKey });
+      const now = new Date().toISOString();
+      const optimisticHackathon: HackathonListItem = {
+        id: generateId(),
+        name: data.name,
+        slug: data.slug,
+        description: data.description ?? null,
+        location: data.location ?? null,
+        isOnline: data.isOnline,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        registrationStartDate: data.registrationStartDate ?? null,
+        registrationEndDate: data.registrationEndDate ?? null,
+        maxTeamSize: 4,
+        website: null,
+        bannerUrl: null,
+        logoUrl: null,
+        ownerId,
+        createdAt: now,
+        updatedAt: now,
+        isPending: true,
+      };
 
-					const hasOptimisticHackathon = current.some(
-						(hackathon) =>
-							hackathon.id === context.optimisticId,
-					);
-					return hasOptimisticHackathon
-						? current.map((hackathon) =>
-								hackathon.id === context.optimisticId
-									? createdHackathon
-									: hackathon,
-							)
-						: [createdHackathon, ...current];
-				},
-			);
-		},
-		onSettled: () => {
-			void queryClient.invalidateQueries({ queryKey });
-		},
-	});
+      updateFirstPage((current) => [optimisticHackathon, ...current]);
+
+      return {
+        previousHackathons,
+        optimisticId: optimisticHackathon.id,
+      };
+    },
+    onError: (error, _data, context) => {
+      if (context) {
+        for (const [key, previousHackathons] of context.previousHackathons) {
+          queryClient.setQueryData(key, previousHackathons);
+        }
+      }
+
+      toast.error(error instanceof Error ? error.message : "Failed to create hackathon");
+    },
+    onSuccess: (createdHackathon, _data, context) => {
+      updateFirstPage((current) => {
+        if (!context) return [createdHackathon, ...current];
+
+        const hasOptimisticHackathon = current.some(
+          (hackathon) => hackathon.id === context.optimisticId,
+        );
+        return hasOptimisticHackathon
+          ? current.map((hackathon) =>
+              hackathon.id === context.optimisticId ? createdHackathon : hackathon,
+            )
+          : [createdHackathon, ...current];
+      });
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey });
+    },
+  });
 };

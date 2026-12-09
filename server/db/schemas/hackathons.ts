@@ -88,6 +88,3 @@ export const hackathonRelations = defineRelationsPart(
 		},
 	}),
 );
-
-export type Hackathon = typeof hackathons.$inferSelect;
-export type CreateHackathon = typeof hackathons.$inferInsert;

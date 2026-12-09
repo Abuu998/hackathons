@@ -5,25 +5,25 @@ import { Header } from "@/components/header";
 import { Toaster } from "@/components/ui/sonner";
 
 interface MyRouterContext {
-	queryClient: QueryClient;
+  queryClient: QueryClient;
 }
 
 function RootLayout() {
-	const { queryClient } = Route.useRouteContext();
+  const { queryClient } = Route.useRouteContext();
 
-	return (
-		<ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
-			<QueryClientProvider client={queryClient}>
-				<Header />
-				<div className="h-full">
-					<Outlet />
-				</div>
-				<Toaster />
-			</QueryClientProvider>
-		</ThemeProvider>
-	);
+  return (
+    <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
+      <QueryClientProvider client={queryClient}>
+        <Header />
+        <div className="h-full">
+          <Outlet />
+        </div>
+        <Toaster />
+      </QueryClientProvider>
+    </ThemeProvider>
+  );
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
-	component: RootLayout,
+  component: RootLayout,
 });

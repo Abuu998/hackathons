@@ -1,0 +1,130 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/hackathons
+  BETTER_AUTH_SECRET: ci-only-secret-with-at-least-32-characters
+  BETTER_AUTH_URL: http://localhost:3000
+  FRONTEND_URL: http://localhost:3000
+
+jobs:
+  quality:
+    name: Test, format, lint, and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install server dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: bun install --frozen-lockfile
+
+      - name: Check formatting
+        working-directory: frontend
+        run: bun x vp fmt --check
+
+      - name: Run tests
+        run: bun test
+
+      - name: Lint frontend
+        working-directory: frontend
+        run: bun x vp lint
+
+      - name: Build application
+        run: bun run build
+
+  container:
+    name: Build and publish container
+    runs-on: ubuntu-latest
+    needs: quality
+    timeout-minutes: 30
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        if: github.event_name != 'pull_request' && env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        uses: docker/login-action@v3
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
+
+      - name: Generate Docker Hub tags
+        id: docker_meta
+        if: env.DOCKERHUB_USERNAME != ''
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-
+
+      - name: Build container
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: ${{ github.event_name != 'pull_request' && env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != '' }}
+          load: true
+          tags: |
+            hackathons:ci
+            ${{ steps.docker_meta.outputs.tags }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+          sbom: true
+
+      - name: Smoke test container
+        run: |
+          docker run --detach \
+            --name hackathons-ci \
+            --publish 3000:3000 \
+            --env DATABASE_URL="${DATABASE_URL}" \
+            --env BETTER_AUTH_SECRET="${BETTER_AUTH_SECRET}" \
+            --env BETTER_AUTH_URL="${BETTER_AUTH_URL}" \
+            --env FRONTEND_URL="${FRONTEND_URL}" \
+            hackathons:ci
+
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error http://127.0.0.1:3000/ > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker logs hackathons-ci
+          exit 1
+
+      - name: Stop smoke-test container
+        if: always()
+        run: docker rm --force hackathons-ci || true

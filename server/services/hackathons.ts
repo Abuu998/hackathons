@@ -1,17 +1,21 @@
 import { db } from "@server/db";
-import {
-	hackathons,
-	participants,
-	type CreateHackathon,
-} from "@server/db/schema";
-import type { CreateHackathonInput } from "@server/validations";
+import { hackathons, participants } from "@server/db/schema";
+import type { CreateHackathon, UpdateHackathon } from "@server/validations";
 import { eq } from "drizzle-orm";
 
-async function findAll() {
+async function findAll({
+	limit = 10,
+	offset = 0,
+}: {
+	limit?: number;
+	offset?: number;
+}) {
 	const hackathons = await db.query.hackathons.findMany({
 		orderBy: {
 			createdAt: "desc",
 		},
+		limit,
+		offset,
 	});
 	return hackathons;
 }
@@ -23,14 +27,14 @@ async function findById(id: string) {
 	return hackathon;
 }
 
-async function create(userId: string, data: CreateHackathonInput) {
+async function create(userId: string, data: CreateHackathon) {
 	const newHackathon = await db.transaction(async (tx) => {
 		const [hackathon] = await tx
 			.insert(hackathons)
 			.values({
 				...data,
 				ownerId: userId,
-			} as CreateHackathon)
+			})
 			.returning();
 
 		await tx.insert(participants).values({
@@ -44,13 +48,10 @@ async function create(userId: string, data: CreateHackathonInput) {
 	return newHackathon;
 }
 
-async function update(
-	hackathonId: string,
-	data: Partial<CreateHackathonInput>,
-) {
+async function update(hackathonId: string, data: UpdateHackathon) {
 	const [hackathon] = await db
 		.update(hackathons)
-		.set(data as Partial<CreateHackathon>)
+		.set(data)
 		.where(eq(hackathons.id, hackathonId))
 		.returning();
 	return hackathon;

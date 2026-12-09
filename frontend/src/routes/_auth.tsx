@@ -1,21 +1,22 @@
+import { tryCatch } from "@server/lib/try-catch";
+import { currentUserQueryOptions } from "@/queries";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 
 const searchSchema = z.object({
-	redirectTo: z.string().optional(),
+  redirectTo: z.string().optional(),
 });
 
 export const Route = createFileRoute("/_auth")({
-	validateSearch: searchSchema,
-	beforeLoad: async () => {
-		const { authClient } = await import("@/lib/auth-client");
-		const session = await authClient.getSession();
+  validateSearch: searchSchema,
+  beforeLoad: async ({ context }) => {
+    const result = await tryCatch(context.queryClient.query(currentUserQueryOptions()));
 
-		if (session.data) {
-			throw redirect({ to: "/", replace: true });
-		}
+    if (result.success) {
+      throw redirect({ to: "/", replace: true });
+    }
 
-		return {};
-	},
-	component: () => <Outlet />,
+    return {};
+  },
+  component: () => <Outlet />,
 });
