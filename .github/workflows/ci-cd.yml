@@ -64,6 +64,7 @@ jobs:
     env:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/${{ github.event.repository.name }}
 
     steps:
       - name: Check out repository
@@ -79,15 +80,14 @@ jobs:
           username: ${{ env.DOCKERHUB_USERNAME }}
           password: ${{ env.DOCKERHUB_TOKEN }}
 
-      - name: Generate Docker Hub tags
+      - name: Generate image tags
         id: docker_meta
-        if: env.DOCKERHUB_USERNAME != ''
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }}
+          images: ${{ env.IMAGE_NAME }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
-            type=sha,prefix=sha-
+            type=sha,prefix=sha-,format=long
 
       - name: Build container
         uses: docker/build-push-action@v6
@@ -95,14 +95,16 @@ jobs:
           context: .
           file: ./Dockerfile
           push: ${{ github.event_name != 'pull_request' && env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != '' }}
-          load: true
-          tags: |
-            hackathons:ci
-            ${{ steps.docker_meta.outputs.tags }}
+          load: ${{ github.event_name == 'pull_request' || env.DOCKERHUB_USERNAME == '' || env.DOCKERHUB_TOKEN == '' }}
+          tags: ${{ steps.docker_meta.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           provenance: true
           sbom: true
+
+      - name: Pull published image for smoke test
+        if: github.event_name != 'pull_request' && env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        run: docker pull "${IMAGE_NAME}:sha-${GITHUB_SHA}"
 
       - name: Smoke test container
         run: |
@@ -113,7 +115,7 @@ jobs:
             --env BETTER_AUTH_SECRET="${BETTER_AUTH_SECRET}" \
             --env BETTER_AUTH_URL="${BETTER_AUTH_URL}" \
             --env FRONTEND_URL="${FRONTEND_URL}" \
-            hackathons:ci
+            "${IMAGE_NAME}:sha-${GITHUB_SHA}"
 
           for attempt in $(seq 1 30); do
             if curl --fail --silent --show-error http://127.0.0.1:3000/ > /dev/null; then
