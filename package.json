@@ -2,7 +2,6 @@
 	"name": "hackathons",
 	"main": "server/index.ts",
 	"scripts": {
-		"prepare": "bun run scripts/install-hooks.ts",
 		"run:frontend": "cd frontend && vpr dev",
 		"run:server": "bun run --hot server/index.ts",
 		"dev": "bun run --parallel run:server run:frontend",
