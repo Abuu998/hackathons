@@ -17,11 +17,19 @@ services:
             dockerfile: Dockerfile
             args:
                 NODE_ENV: production
+        develop:
+            watch:
+                - action: sync
+                  path: ./
+                  target: ./
+                  ignore:
+                      - node_modules/
+                      - ./frontend/node_modules/
         ports:
             - "3000:3000"
         env_file:
             - .env
-            - frontend/.env
+            - ./frontend/.env
         depends_on:
             - db
         environment:
