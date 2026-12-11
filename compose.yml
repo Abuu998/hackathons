@@ -11,21 +11,21 @@ services:
             DATABASE_PORT: 5432
             POSTGRES_DB: hackathons
 
-    # app:
-    #     build:
-    #         context: .
-    #         dockerfile: Dockerfile
-    #         args:
-    #             NODE_ENV: production
-    #     ports:
-    #         - "3000:3000"
-    #     env_file:
-    #         - .env
-    #         - frontend/.env
-    #     depends_on:
-    #         - db
-    #     environment:
-    #         DATABASE_URL: postgres://postgres:password@db:5432/hackathons
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+            args:
+                NODE_ENV: production
+        ports:
+            - "3000:3000"
+        env_file:
+            - .env
+            - frontend/.env
+        depends_on:
+            - db
+        environment:
+            DATABASE_URL: postgres://postgres:password@db:5432/hackathons
 
 volumes:
     db-data:

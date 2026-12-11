@@ -1,24 +1,25 @@
 import { Hono } from "hono";
-import { hackathonRoute } from "./routes";
+import { cors } from "hono/cors";
+import { hackathonRoute, authRoute } from "./routes";
 import { serveStatic } from "@hono/bun";
-// import { cors } from "hono/cors";
 import { auth } from "./lib/auth";
-// import { env } from "./lib/env";
+import { rateLimiter } from "hono-rate-limiter";
 
 const app = new Hono()
+	.use(cors())
 	.use("/*", serveStatic({ root: "./frontend/dist" }))
+	.use(
+		rateLimiter({
+			limit: 100,
+			keyGenerator: (c) => c.req.header("x-forwarded-for") ?? "",
+		}),
+	)
 	.basePath("/api")
-	.get("/health", (c) => {
+	.get("/healthz", (c) => {
 		return c.json({ status: "ok" });
 	})
-	// .use(
-	// 	"/auth/*",
-	// 	cors({
-	// 		origin: env.ALLOWED_ORIGINS,
-	// 		credentials: true,
-	// 	}),
-	// )
-	.on(["GET", "POST"], "/auth/**", (c) => auth.handler(c.req.raw))
+	.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
+	.route("/me", authRoute)
 	.route("/hackathons", hackathonRoute);
 
 export type ApiType = typeof app;

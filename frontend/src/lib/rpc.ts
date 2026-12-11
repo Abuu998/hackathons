@@ -3,6 +3,9 @@ import type { ApiType } from "@server/index";
 
 export const client = hc<ApiType>("/");
 
-export type Hackathon = InferResponseType<
-	typeof client.api.hackathons.$get
->[number];
+type HackathonsResponse = Extract<
+  InferResponseType<typeof client.api.hackathons.$get>,
+  { hackathons: unknown }
+>;
+
+export type Hackathon = HackathonsResponse["hackathons"][number];
