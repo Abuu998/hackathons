@@ -7,6 +7,7 @@ import { rateLimiter } from "hono-rate-limiter";
 
 const app = new Hono()
 	.use(cors())
+	.use("/*", serveStatic({ root: "./frontend/dist" }))
 	.use(
 		rateLimiter({
 			limit: 100,
@@ -19,8 +20,7 @@ const app = new Hono()
 	})
 	.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
 	.route("/me", authRoute)
-	.route("/hackathons", hackathonRoute)
-	.use("/*", serveStatic({ root: "./frontend/dist" }));
+	.route("/hackathons", hackathonRoute);
 
 export type ApiType = typeof app;
 export default app;
